@@ -13,6 +13,6 @@ services:
       - key: HUDDLE_AI
         value: demo
       - key: WEB_ORIGIN
-        value: https://huddle-ai.vercel.app
+        value: https://huddle-eight-nu.vercel.app
       - key: DATABASE_URL
         sync: false

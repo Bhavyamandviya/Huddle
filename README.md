@@ -2,6 +2,8 @@
 
 **A real-time spec board where the AI is just another person in the room.**
 
+**Live demo: [huddle-eight-nu.vercel.app](https://huddle-eight-nu.vercel.app/b/demo).** Open it in two tabs. The realtime server runs on a free Render instance that sleeps when idle, so the first visit can take up to a minute to connect while it wakes.
+
 Product teams write specs on cards together, with live cursors, presence and field-level edits over WebSockets. Huddle AI joins the board as a visible collaborator: it has a presence chip and its own cursor. It drafts acceptance criteria into a card while everyone watches, flags specs that contradict each other, and answers when someone writes `@ai` in a thread.
 
 ![Huddle AI drafting acceptance criteria live while a teammate's cursor moves across the board](docs/board-live.jpg)
@@ -139,6 +141,16 @@ Without credentials, `DemoTeammate` stands in. It is honest about being rule-bas
 - **Replies:** works out what the question is about (conflicts, status, criteria, estimates) and answers from the board's actual state.
 
 It "types" its output word by word through the same throttled streaming path Claude uses, so the realtime behaviour you see in demo mode is the same as with Claude.
+
+## Deployment
+
+The live demo runs in two pieces, both on free tiers:
+
+- **Next.js app on Vercel.** Env: `DATABASE_URL` (pooled) and `NEXT_PUBLIC_REALTIME_URL`.
+- **Realtime server on Render** ([`render.yaml`](render.yaml)): `npm ci`, then `npx tsx server/index.ts`, with a health check on `/health`. Env: `DATABASE_URL` and `HUDDLE_AI=demo`. It listens on the `PORT` that Render sets.
+- **Postgres on Neon.** Run `npm run db:setup` once with `DATABASE_URL` set.
+
+A free Render instance sleeps after 15 minutes idle. The landing page pings `/health` so the server starts waking early. While it wakes, the board shows a notice and Socket.IO keeps retrying, then joins on its own once the server is up.
 
 ## Status and limitations
 
