@@ -27,13 +27,13 @@ export function Sidebar({
         <p className="flex items-center gap-2 text-sm font-semibold">
           <AiMark className="size-4" /> Huddle AI
           <span className="ml-auto rounded bg-panel-2 px-1.5 py-0.5 font-mono text-[10px] font-normal text-muted">
-            {ai?.mode === "claude" ? ai.model : "demo mode"}
+            {ai?.mode === "claude" ? ai.model : "rule-based"}
           </span>
         </p>
         <p className="mt-2 text-xs leading-relaxed text-muted">
           {ai?.mode === "claude"
             ? "Claude is on this board. Open a card to have it draft acceptance criteria, @ai it in a thread, or move a card to In review and it will check every spec for contradictions."
-            : "No API key is set, so a scripted teammate stands in: rules and templates, not an LLM. It streams through the same realtime path Claude uses. Open a card and hit Draft criteria, or @ai it."}
+            : "A rule-based teammate: templates and heuristics, not an LLM. It streams through the same realtime path Claude uses. Open a card and hit Draft criteria, or @ai it."}
         </p>
       </div>
 
