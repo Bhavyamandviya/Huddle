@@ -1,5 +1,5 @@
 // End-to-end check of the realtime server with two Socket.IO clients, the way two browser tabs use it.
-// Runs against a throwaway copy of the demo board, then deletes it. Needs `npm run dev` (or the
+// Runs against a throwaway copy of the starter board, then deletes it. Needs `npm run dev` (or the
 // realtime process) running. Usage: npm run verify
 import "../server/env";
 import { io, type Socket } from "socket.io-client";
@@ -38,11 +38,11 @@ async function connect(name: string, color: string) {
 }
 
 async function main() {
-  // Copy the seeded demo board so the run never disturbs it.
-  await pool.query("INSERT INTO boards (id, name) SELECT $1, 'Verify run' FROM boards WHERE id = 'demo'", [boardId]);
+  // Copy the seeded starter board so the run never disturbs it.
+  await pool.query("INSERT INTO boards (id, name) SELECT $1, 'Verify run' FROM boards WHERE id = 'checkout-v2'", [boardId]);
   const copied = await pool.query(
     `INSERT INTO cards (id, board_id, col, position, title, body, criteria, updated_by)
-     SELECT $1 || '-' || id, $1, col, position, title, body, criteria, updated_by FROM cards WHERE board_id = 'demo'`,
+     SELECT $1 || '-' || id, $1, col, position, title, body, criteria, updated_by FROM cards WHERE board_id = 'checkout-v2'`,
     [boardId],
   );
   if (!copied.rowCount) throw new Error("Demo board missing: run npm run db:setup first.");

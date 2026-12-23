@@ -2,7 +2,7 @@
 
 **A real-time spec board where the AI is just another person in the room.**
 
-**Live demo: [huddle-eight-nu.vercel.app](https://huddle-eight-nu.vercel.app/b/demo).** Open it in two tabs. The realtime server runs on a free Render instance that sleeps when idle, so the first visit can take up to a minute to connect while it wakes.
+**Live: [huddle-eight-nu.vercel.app](https://huddle-eight-nu.vercel.app/b/checkout-v2).** Open it in two tabs. The realtime server runs on a free Render instance that sleeps when idle, so the first visit can take up to a minute to connect while it wakes.
 
 Product teams write specs on cards together, with live cursors, presence and field-level edits over WebSockets. Huddle AI joins the board as a visible collaborator: it has a presence chip and its own cursor. It drafts acceptance criteria into a card while everyone watches, flags specs that contradict each other, and answers when someone writes `@ai` in a thread.
 
@@ -12,7 +12,7 @@ Product teams write specs on cards together, with live cursors, presence and fie
 
 ## Try it in 30 seconds
 
-1. Open the demo board and pick a name.
+1. Open the team board and pick a name.
 2. Click **Open a second tab**. It joins as a different person with a different colour.
 3. Move the mouse, edit a card, or drag a card between columns, and watch the other tab.
 4. Open a card and hit **Draft criteria**. Both tabs see the text stream in.
@@ -94,11 +94,11 @@ Requirements: Node 20+ and PostgreSQL 14+. Docker isn't needed.
 ```bash
 npm install
 cp .env.example .env.local     # set DATABASE_URL (the database is created for you)
-npm run db:setup               # creates the database, applies the schema, seeds the demo board
+npm run db:setup               # creates the database, applies the schema, seeds the starter board
 npm run dev                    # Next.js on :3002 + realtime server on :4002
 ```
 
-Open http://localhost:3002 and click **Open the demo board**.
+Open http://localhost:3002 and click **Open the team board**.
 
 ### Using Claude
 
@@ -128,8 +128,8 @@ With `ant auth login` there's no environment variable for Huddle to detect, so a
 | Script | |
 | --- | --- |
 | `npm run dev` | Both processes with hot reload |
-| `npm run db:setup` | Create the database, apply the schema and seed. `-- --reset` re-seeds the demo board |
-| `npm run verify` | With `dev` running: two Socket.IO clients join a throwaway copy of the demo board and check presence, cursor relay, edit relay, AI streaming to both clients, persistence, conflicts, `@ai` replies and UTC timestamps |
+| `npm run db:setup` | Create the database, apply the schema and seed. `-- --reset` re-seeds the starter board |
+| `npm run verify` | With `dev` running: two Socket.IO clients join a throwaway copy of the starter board and check presence, cursor relay, edit relay, AI streaming to both clients, persistence, conflicts, `@ai` replies and UTC timestamps |
 | `npm run typecheck` / `lint` / `build` | The usual |
 
 ## Demo mode

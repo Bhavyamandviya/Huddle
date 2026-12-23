@@ -1,5 +1,5 @@
 // Creates the database named in DATABASE_URL (if missing), applies db/schema.sql and seeds the
-// demo board. Re-running is safe; pass --reset to wipe and re-seed the demo board.
+// starter board. Re-running is safe; pass --reset to wipe and re-seed the starter board.
 import "../server/env";
 import { readFileSync } from "node:fs";
 import pg from "pg";
@@ -93,25 +93,25 @@ const COMMENTS = [
 ];
 
 async function seed(pool: pg.Pool) {
-  const exists = await pool.query("SELECT 1 FROM boards WHERE id = 'demo'");
+  const exists = await pool.query("SELECT 1 FROM boards WHERE id = 'checkout-v2'");
   if (exists.rowCount && !reset) {
-    console.log("demo board already exists (use --reset to re-seed)");
+    console.log("starter board already exists (use --reset to re-seed)");
     return;
   }
-  await pool.query("DELETE FROM boards WHERE id = 'demo'");
-  await pool.query("INSERT INTO boards (id, name, created_at) VALUES ('demo', 'Checkout v2: Q1 spec', $1)", [minutesAgo(240)]);
+  await pool.query("DELETE FROM boards WHERE id = 'checkout-v2'");
+  await pool.query("INSERT INTO boards (id, name, created_at) VALUES ('checkout-v2', 'Checkout v2: Q1 spec', $1)", [minutesAgo(240)]);
   let pos = 0;
   for (const [i, c] of CARDS.entries()) {
     await pool.query(
       `INSERT INTO cards (id, board_id, col, position, title, body, criteria, version, updated_by, created_at, updated_at)
-       VALUES ($1,'demo',$2,$3,$4,$5,$6,1,$7,$8,$8)`,
+       VALUES ($1,'checkout-v2',$2,$3,$4,$5,$6,1,$7,$8,$8)`,
       [c.id, c.col, ++pos, c.title, c.body, c.criteria, i % 2 ? "Theo Lindqvist" : "Maya Okafor", minutesAgo(200 - i * 12)],
     );
   }
   for (const [i, c] of COMMENTS.entries()) {
     await pool.query(
       `INSERT INTO comments (id, board_id, card_id, author, author_color, is_ai, body, created_at)
-       VALUES ($1,'demo',$2,$3,$4,false,$5,$6)`,
+       VALUES ($1,'checkout-v2',$2,$3,$4,false,$5,$6)`,
       [`seed-c${i}`, c.card, c.author, c.color, c.body, minutesAgo(c.ago)],
     );
   }
@@ -122,11 +122,11 @@ async function seed(pool: pg.Pool) {
   ];
   for (const [actor, color, detail, ago] of acts) {
     await pool.query(
-      `INSERT INTO activity (board_id, actor, actor_color, kind, detail, created_at) VALUES ('demo',$1,$2,'seed',$3,$4)`,
+      `INSERT INTO activity (board_id, actor, actor_color, kind, detail, created_at) VALUES ('checkout-v2',$1,$2,'seed',$3,$4)`,
       [actor, color, detail, minutesAgo(ago)],
     );
   }
-  console.log(`seeded demo board: ${CARDS.length} cards, ${COMMENTS.length} comments`);
+  console.log(`seeded starter board: ${CARDS.length} cards, ${COMMENTS.length} comments`);
 }
 
 await ensureDatabase();

@@ -34,7 +34,7 @@ export default function Home() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
-              href="/b/demo"
+              href="/b/checkout-v2"
               className="rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-bg transition hover:brightness-110"
             >
               Open the team board →
@@ -101,7 +101,7 @@ async function BoardList() {
     `SELECT b.id, b.name,
             (SELECT count(*)::int FROM cards c WHERE c.board_id = b.id) AS cards,
             COALESCE((SELECT max(a.created_at) FROM activity a WHERE a.board_id = b.id), b.created_at) AS last
-       FROM boards b ORDER BY (b.id = 'demo') DESC, last DESC LIMIT 12`,
+       FROM boards b ORDER BY (b.id = 'checkout-v2') DESC, last DESC LIMIT 12`,
   );
   if (!rows.length) return <p className="mt-3 text-sm text-faint">No boards yet. Run npm run db:setup to seed a starter board.</p>;
   return (
@@ -111,7 +111,7 @@ async function BoardList() {
           <Link href={`/b/${b.id}`} className="flex items-center justify-between px-5 py-3.5 transition hover:bg-panel-2">
             <span className="text-sm font-medium">
               {b.name}
-              {b.id === "demo" && <span className="ml-2 rounded bg-accent/10 px-1.5 py-0.5 text-[10px] font-semibold text-accent">FEATURED</span>}
+              {b.id === "checkout-v2" && <span className="ml-2 rounded bg-accent/10 px-1.5 py-0.5 text-[10px] font-semibold text-accent">FEATURED</span>}
             </span>
             <span className="num text-xs text-faint">
               {b.cards} cards · active {b.last.toISOString().slice(0, 16).replace("T", " ")} UTC
