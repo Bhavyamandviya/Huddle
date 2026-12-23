@@ -23,7 +23,8 @@ import { createPool, Store } from "./db";
 import { pickTeammate } from "./ai";
 import type { BoardContext } from "./ai/types";
 
-const PORT = Number(process.env.REALTIME_PORT ?? 4002);
+// Hosts such as Render assign the port through PORT.
+const PORT = Number(process.env.PORT ?? process.env.REALTIME_PORT ?? 4002);
 const ORIGINS = (process.env.WEB_ORIGIN ?? "http://localhost:3002").split(",").map((s) => s.trim());
 const AI_JOBS_PER_HOUR = Number(process.env.HUDDLE_AI_JOBS_PER_HOUR ?? 60);
 

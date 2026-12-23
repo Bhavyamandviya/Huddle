@@ -5,6 +5,7 @@ import { AI_ID, COLUMNS, type Card, type ColumnId, type Member } from "@/shared/
 import { Logo } from "@/components/logo";
 import { JoinDialog, useIdentity } from "./identity";
 import { useBoard } from "./use-board";
+import { REALTIME_IS_LOCAL } from "@/lib/realtime";
 import { CardPanel } from "./card-panel";
 import { Sidebar } from "./sidebar";
 import { Avatar, AiMark, initials } from "./bits";
@@ -79,8 +80,15 @@ export function BoardApp({ boardId }: { boardId: string }) {
       </header>
 
       {state.error && state.status !== "live" && (
-        <div className="border-b border-bad/30 bg-bad/10 px-4 py-2 text-xs text-bad">
-          {state.error}. Is <span className="font-mono">npm run dev</span> running both processes?
+        <div
+          className={`border-b px-4 py-2 text-xs ${REALTIME_IS_LOCAL || state.status === "error" ? "border-bad/30 bg-bad/10 text-bad" : "border-warn/30 bg-warn/10 text-warn"}`}
+        >
+          {state.error}.
+          {REALTIME_IS_LOCAL && (
+            <>
+              {" "}Is <span className="font-mono">npm run dev</span> running both processes?
+            </>
+          )}
         </div>
       )}
 

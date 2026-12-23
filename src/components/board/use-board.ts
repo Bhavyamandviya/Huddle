@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
+import { REALTIME_IS_LOCAL, REALTIME_URL as URL } from "@/lib/realtime";
 import type {
   Activity,
   BoardSnapshot,
@@ -133,7 +134,6 @@ function reducer(s: BoardState, a: Action): BoardState {
   }
 }
 
-const URL = process.env.NEXT_PUBLIC_REALTIME_URL ?? "http://localhost:4002";
 
 export function useBoard(boardId: string, me: Me | null) {
   const [state, dispatch] = useReducer(reducer, initial);
@@ -154,7 +154,10 @@ export function useBoard(boardId: string, me: Me | null) {
     socket.on("connect", join);
     socket.on("disconnect", () => dispatch({ t: "status", status: "reconnecting" }));
     socket.on("connect_error", () =>
-      dispatch({ t: "status", status: "reconnecting", error: `Can't reach the realtime server at ${URL}` }),
+      dispatch({ t: "status", status: "reconnecting", error: REALTIME_IS_LOCAL
+          ? `Can't reach the realtime server at ${URL}`
+          : "Waking up the realtime server. It runs on a free host that sleeps when idle, so the first connect can take up to a minute",
+      }),
     );
     socket.on("presence", (members) => dispatch({ t: "presence", members }));
     socket.on("cursor", (c) => dispatch({ t: "cursor", ...c }));

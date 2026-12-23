@@ -5,7 +5,10 @@ import type { Activity, Card, ColumnId, Comment, Conflict } from "../src/shared/
 // values round-trip as UTC ISO strings.
 export function createPool(url = process.env.DATABASE_URL) {
   if (!url) throw new Error("DATABASE_URL is not set. Copy .env.example to .env.local.");
-  return new pg.Pool({ connectionString: url, options: "-c TimeZone=UTC", max: 8 });
+  const pool = new pg.Pool({ connectionString: url, options: "-c TimeZone=UTC", max: 8, idleTimeoutMillis: 30_000 });
+  // Hosted Postgres (Neon) drops idle connections: log it instead of crashing the process.
+  pool.on("error", (e) => console.error("postgres pool error:", e.message));
+  return pool;
 }
 
 const iso = (d: Date) => d.toISOString();
