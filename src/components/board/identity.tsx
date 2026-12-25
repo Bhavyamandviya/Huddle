@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import type { Me } from "./use-board";
 
 const NAMES = ["Ada", "Grace", "Linus", "Margaret", "Alan", "Barbara", "Ken", "Radia", "Katherine", "Dennis", "Frances", "Edsger"];
@@ -12,13 +12,14 @@ const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
 
 /**
  * Identity lives in sessionStorage, so every browser tab is its own person: that's what makes the
- * two-tab demo work. `?as=…` forces a fresh identity (used by "Open a second tab").
+ * two-tab flow work. `?as=…` forces a fresh identity (used by "Open a second tab").
  */
 export function useIdentity() {
   const [me, setMe] = useState<Me | null>(null);
   const [suggestion, setSuggestion] = useState<Me | null>(null);
 
-  useEffect(() => {
+  // A layout effect, because a passive one can wait seconds in a background tab and leave the page blank.
+  useLayoutEffect(() => {
     const url = new URL(window.location.href);
     const fresh = url.searchParams.has("as");
     // "Open a second tab" passes the opener's color so the new person gets a different one.

@@ -59,8 +59,9 @@ async function main() {
   check("presence lists AI + both people", presence >= 3, `${presence} members`);
 
   const cursor = wait<{ x: number; y: number }>((r) => b.s.on("cursor", (c) => r(c)), 3000, "cursor");
-  a.s.emit("cursor", { x: 0.42, y: 120 });
-  const c = await cursor;
+  // Cursor updates are volatile (the server may drop any one), so keep sending like a moving mouse does.
+  const moving = setInterval(() => a.s.emit("cursor", { x: 0.42, y: 120 }), 50);
+  const c = await cursor.finally(() => clearInterval(moving));
   check("cursor relayed A → B", c.x === 0.42 && c.y === 120);
 
   const card = a.snap.cards.find((x) => x.title === "Session timeout")!;

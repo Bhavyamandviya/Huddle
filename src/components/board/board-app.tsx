@@ -49,7 +49,7 @@ export function BoardApp({ boardId }: { boardId: string }) {
   };
 
   if (!me) {
-    return suggestion ? <JoinDialog suggestion={suggestion} onJoin={save} /> : null;
+    return suggestion ? <JoinDialog suggestion={suggestion} onJoin={save} /> : <div className="shimmer m-6 h-[70vh] rounded-xl" />;
   }
 
   return (
