@@ -11,7 +11,7 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: HUDDLE_AI
-        value: demo
+        value: rule-based
       - key: WEB_ORIGIN
         value: https://huddle-eight-nu.vercel.app
       - key: DATABASE_URL

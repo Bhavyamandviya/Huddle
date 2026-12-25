@@ -1,8 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { Activity } from "@/shared/protocol";
 import type { BoardState } from "./use-board";
 import { AiMark, ago } from "./bits";
+
+/** Re-running the AI on a card logs the same sentence again; show only the newest one (list is newest first). */
+function latestAiLines(list: Activity[]) {
+  const seen = new Set<string>();
+  return list.filter((a) => {
+    if (a.kind !== "ai") return true;
+    if (seen.has(a.detail)) return false;
+    seen.add(a.detail);
+    return true;
+  });
+}
 
 export function Sidebar({
   state,
@@ -19,6 +31,7 @@ export function Sidebar({
     return () => clearInterval(t);
   }, []);
   const ai = state.snapshot?.ai;
+  const activity = useMemo(() => latestAiLines(state.activity), [state.activity]);
   const title = (id: string) => state.cards[id]?.title ?? "deleted card";
 
   return (
@@ -67,7 +80,7 @@ export function Sidebar({
 
       <h2 className="mt-6 text-[11px] font-medium uppercase tracking-wider text-faint">Activity</h2>
       <ul className="mt-2 space-y-2.5">
-        {state.activity.map((a) => (
+        {activity.map((a) => (
           <li key={a.id} className="fade-up flex gap-2 text-xs">
             <span className="mt-1 size-2 shrink-0 rounded-full" style={{ background: a.actorColor }} />
             <p className="min-w-0 text-muted">

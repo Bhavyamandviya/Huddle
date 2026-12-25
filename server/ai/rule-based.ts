@@ -79,7 +79,7 @@ const EDGE_RULES: { test: RegExp; line: (actor: string) => string }[] = [
   },
 ];
 
-function demoCriteria(card: Card) {
+function ruleCriteria(card: Card) {
   const text = `${card.title}. ${card.body}`;
   const actor = actorOf(text);
   const feature = clean(card.title || "this feature").toLowerCase();
@@ -135,7 +135,7 @@ function durations(text: string) {
   }));
 }
 
-function demoConflicts(cards: Card[]): FoundConflict[] {
+function ruleConflicts(cards: Card[]): FoundConflict[] {
   const out: FoundConflict[] = [];
   const full = (c: Card) => `${c.body} ${c.criteria} ${c.title}.`;
   for (let i = 0; i < cards.length; i++) {
@@ -172,7 +172,7 @@ function demoConflicts(cards: Card[]): FoundConflict[] {
 
 const VAGUE = /\b(fast|quick(ly)?|simple|easy|intuitive|seamless|user-friendly|etc|some|many|soon|robust|scalable)\b/gi;
 
-function demoReply(card: Card, thread: Comment[], ctx: BoardContext) {
+function ruleReply(card: Card, thread: Comment[], ctx: BoardContext) {
   const last = [...thread].reverse().find((c) => !c.isAi);
   const who = last?.author.split(" ")[0] ?? "there";
   const q = lower(last?.body ?? "");
@@ -204,20 +204,20 @@ function demoReply(card: Card, thread: Comment[], ctx: BoardContext) {
   return `${who}, reading "${card.title}": ${reqs} testable requirement(s) in the spec.${vague.length ? ` These words need a number or example before QA can check them: ${vague.map((v) => `"${v}"`).join(", ")}.` : " The spec is concrete enough to test."}${card.criteria.trim() ? "" : " It has no acceptance criteria yet, so I'd start there."}`;
 }
 
-export class DemoTeammate implements Teammate {
-  readonly mode = "demo" as const;
+export class RuleBasedTeammate implements Teammate {
+  readonly mode = "rule-based" as const;
   readonly model = null;
 
   draftCriteria(card: Card, _ctx: BoardContext, onText: OnText) {
-    return typeOut(demoCriteria(card), onText);
+    return typeOut(ruleCriteria(card), onText);
   }
 
   async findConflicts(ctx: BoardContext) {
     await sleep(900);
-    return demoConflicts(ctx.cards);
+    return ruleConflicts(ctx.cards);
   }
 
   reply(card: Card, thread: Comment[], ctx: BoardContext, onText: OnText) {
-    return typeOut(demoReply(card, thread, ctx), onText);
+    return typeOut(ruleReply(card, thread, ctx), onText);
   }
 }

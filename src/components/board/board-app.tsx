@@ -14,11 +14,14 @@ export function BoardApp({ boardId }: { boardId: string }) {
   const { me, suggestion, save } = useIdentity();
   const { state, api, toast } = useBoard(boardId, me);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Below lg there's no room for the side panel, so it opens over the board instead.
+  const [panelOpen, setPanelOpen] = useState(false);
   const regionRef = useRef<HTMLDivElement>(null);
 
   const select = useCallback(
     (id: string | null) => {
       setSelectedId(id);
+      setPanelOpen(false);
       api.focus(id);
     },
     [api],
@@ -51,17 +54,19 @@ export function BoardApp({ boardId }: { boardId: string }) {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
-      <header className="flex h-14 shrink-0 items-center gap-4 border-b border-line bg-panel/70 px-4 backdrop-blur">
+      <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-panel/70 px-4 py-2.5 backdrop-blur lg:h-14 lg:flex-nowrap lg:gap-x-4 lg:py-0">
         <Logo small />
         <span className="text-faint">/</span>
-        <h1 className="truncate text-sm font-medium">{state.snapshot?.board.name ?? "Connecting…"}</h1>
+        <h1 className="min-w-0 flex-1 basis-0 truncate text-sm lg:flex-initial lg:basis-auto font-medium">{state.snapshot?.board.name ?? "Connecting…"}</h1>
         <ConnectionDot status={state.status} />
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto shrink-0">
           <Presence ai={ai} others={others} me={me} />
+        </div>
+        <div className="flex w-full items-center gap-2 lg:w-auto lg:gap-3">
           <button
             onClick={api.checkConflicts}
             disabled={state.status !== "live"}
-            className="flex items-center gap-2 rounded-lg border border-line-strong px-3 py-1.5 text-xs transition hover:border-accent/60 disabled:opacity-40"
+            className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-line-strong px-2.5 py-2 text-xs transition hover:border-accent/60 disabled:opacity-40 lg:flex-none lg:px-3 lg:py-1.5"
           >
             <AiMark className="size-3.5" />
             Check conflicts
@@ -71,10 +76,22 @@ export function BoardApp({ boardId }: { boardId: string }) {
           </button>
           <button
             onClick={() => window.open(`/b/${boardId}?as=${me.color.slice(1)}`, "_blank", "noopener")}
-            className="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-bg transition hover:brightness-110"
+            className="flex-1 whitespace-nowrap rounded-lg bg-accent px-2.5 py-2 text-xs font-semibold text-bg transition hover:brightness-110 lg:flex-none lg:px-3 lg:py-1.5"
             title="Opens this board in a new tab as a different person"
+            aria-label="Open a second tab"
           >
-            Open a second tab
+            <span className="hidden sm:inline">Open a </span>
+            <span className="inline-block first-letter:uppercase sm:first-letter:lowercase">second tab</span>
+          </button>
+          <button
+            onClick={() => {
+              if (selectedId) select(null);
+              setPanelOpen(!panelOpen);
+            }}
+            aria-expanded={panelOpen}
+            className="whitespace-nowrap rounded-lg border border-line-strong px-2.5 py-2 text-xs transition hover:border-accent/60 lg:hidden"
+          >
+            {panelOpen ? "Board" : "Activity"}
           </button>
         </div>
       </header>
@@ -92,7 +109,7 @@ export function BoardApp({ boardId }: { boardId: string }) {
         </div>
       )}
 
-      <div className="flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1">
         <div
           ref={regionRef}
           onPointerMove={onPointerMove}
@@ -123,7 +140,9 @@ export function BoardApp({ boardId }: { boardId: string }) {
           <Cursors region={regionRef} cursors={state.cursors} members={state.members} ai={ai} cardsVersion={state.cards} />
         </div>
 
-        <aside className="flex w-[380px] shrink-0 flex-col border-l border-line bg-panel/60">
+        <aside
+          className={`${selected || panelOpen ? "flex" : "hidden"} absolute inset-0 z-30 flex-col bg-panel lg:static lg:flex lg:w-[380px] lg:shrink-0 lg:border-l lg:border-line lg:bg-panel/60`}
+        >
           {selected ? (
             <CardPanel
               key={selected.id}
@@ -165,13 +184,13 @@ function Presence({ ai, others, me }: { ai?: Member; others: Member[]; me: { nam
     <div className="flex items-center gap-2">
       {ai && (
         <div
-          className={`flex max-w-[260px] items-center gap-2 rounded-full border border-accent/30 bg-accent/5 py-0.5 pl-0.5 pr-3 ${ai.status ? "ai-working" : ""}`}
+          className={`flex max-w-[260px] items-center gap-2 rounded-full border border-accent/30 bg-accent/5 p-0.5 sm:pr-3 ${ai.status ? "ai-working" : ""}`}
           title={ai.status ?? "Huddle AI is idle"}
         >
           <span className="grid size-6 place-items-center rounded-full bg-accent/15">
             <AiMark className="size-3.5" />
           </span>
-          <span className="truncate text-[11px] text-accent">{ai.status ?? "Huddle AI"}</span>
+          <span className="hidden truncate text-[11px] text-accent sm:inline">{ai.status ?? "Huddle AI"}</span>
         </div>
       )}
       <div className="flex -space-x-1.5">

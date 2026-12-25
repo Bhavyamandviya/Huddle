@@ -72,7 +72,7 @@ export type BoardSnapshot = {
   conflicts: Conflict[];
   activity: Activity[];
   members: Member[];
-  ai: { mode: "claude" | "demo"; model: string | null };
+  ai: { mode: "claude" | "rule-based"; model: string | null };
 };
 
 export type EditableField = "title" | "body" | "criteria";

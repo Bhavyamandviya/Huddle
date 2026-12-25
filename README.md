@@ -19,7 +19,7 @@ Product teams write specs on cards together, with live cursors, presence and fie
 5. Hit **Check conflicts**, or drag a card into *In review*. The AI pins contradictions such as *30-minute sessions* vs *14-day "Remember me"*.
 6. In a card thread, write `@ai which one wins?`.
 
-Everything works without an API key. With no key set, a scripted, rule-based teammate stands in for Claude (see [Demo mode](#demo-mode)).
+Everything works without an API key. With no key set, a rule-based teammate stands in for Claude (see [Rule-based teammate](#rule-based-teammate)).
 
 | Conflicts pinned for everyone | `@ai` in a thread |
 | --- | --- |
@@ -68,7 +68,7 @@ server/
   index.ts        Socket.IO server, Room (state, queue, AI orchestration), event handlers
   db.ts           Postgres access, pool pinned to UTC
   ai/claude.ts    Claude teammate: streamed criteria and replies, structured-output conflict check
-  ai/demo.ts      Scripted teammate for keyless demos
+  ai/rule-based.ts  Teammate for running without a key
 src/
   shared/protocol.ts       typed events shared by client and server
   components/board/        board, card panel, sidebar, identity, useBoard hook
@@ -108,7 +108,7 @@ Set one of these and restart `npm run dev`:
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
 ```
 
-With `ant auth login` there's no environment variable for Huddle to detect, so also set `HUDDLE_AI=claude`. The default model is `claude-opus-5-6`; override it with `HUDDLE_MODEL`. `HUDDLE_AI=demo` forces the scripted teammate even when credentials exist.
+With `ant auth login` there's no environment variable for Huddle to detect, so also set `HUDDLE_AI=claude`. The default model is `claude-opus-5-6`; override it with `HUDDLE_MODEL`. `HUDDLE_AI=rule-based` forces the rule-based teammate even when credentials exist.
 
 ### Environment
 
@@ -116,7 +116,7 @@ With `ant auth login` there's no environment variable for Huddle to detect, so a
 | --- | --- | --- |
 | `DATABASE_URL` | required | Postgres connection string |
 | `ANTHROPIC_API_KEY` | empty | Turns on the Claude teammate |
-| `HUDDLE_AI` | auto | `claude` or `demo` to force a mode |
+| `HUDDLE_AI` | auto | `claude` or `rule-based` to force a mode |
 | `HUDDLE_MODEL` | `claude-opus-5-6` | Model for the Claude teammate |
 | `HUDDLE_AI_JOBS_PER_HOUR` | `60` | Per-board cap on AI jobs in Claude mode |
 | `REALTIME_PORT` | `4002` | Socket.IO server port |
@@ -132,22 +132,22 @@ With `ant auth login` there's no environment variable for Huddle to detect, so a
 | `npm run verify` | With `dev` running: two Socket.IO clients join a throwaway copy of the starter board and check presence, cursor relay, edit relay, AI streaming to both clients, persistence, conflicts, `@ai` replies and UTC timestamps |
 | `npm run typecheck` / `lint` / `build` | The usual |
 
-## Demo mode
+## Rule-based teammate
 
-Without credentials, `DemoTeammate` stands in. It is honest about being rule-based, and the UI labels it "demo mode":
+Without credentials, `RuleBasedTeammate` stands in, and the UI labels it "rule-based":
 
 - **Criteria:** pulls requirement sentences out of the spec (must, can, within, up to, …), rewrites them as Given/then lines, and adds edge cases picked by keyword (limits, email delivery, deletion audit, sign-in lockout, declined payments, large exports, uploads, empty search).
 - **Conflicts:** finds pairs of cards that give different durations for the same topic (session length, retention, invite expiry) and pairs that state opposite policies (guest checkout vs required account, deletion vs retention, public vs private, on-by-default vs opt-in).
 - **Replies:** works out what the question is about (conflicts, status, criteria, estimates) and answers from the board's actual state.
 
-It "types" its output word by word through the same throttled streaming path Claude uses, so the realtime behaviour you see in demo mode is the same as with Claude.
+It "types" its output word by word through the same throttled streaming path Claude uses, so the realtime behaviour you see is the same as with Claude.
 
 ## Deployment
 
-The live demo runs in two pieces, both on free tiers:
+The live site runs in two pieces, both on free tiers:
 
 - **Next.js app on Vercel.** Env: `DATABASE_URL` (pooled) and `NEXT_PUBLIC_REALTIME_URL`.
-- **Realtime server on Render** ([`render.yaml`](render.yaml)): `npm ci`, then `npx tsx server/index.ts`, with a health check on `/health`. Env: `DATABASE_URL` and `HUDDLE_AI=demo`. It listens on the `PORT` that Render sets.
+- **Realtime server on Render** ([`render.yaml`](render.yaml)): `npm ci`, then `npx tsx server/index.ts`, with a health check on `/health`. Env: `DATABASE_URL` and `HUDDLE_AI=rule-based`. It listens on the `PORT` that Render sets.
 - **Postgres on Neon.** Run `npm run db:setup` once with `DATABASE_URL` set.
 
 A free Render instance sleeps after 15 minutes idle. The landing page pings `/health` so the server starts waking early. While it wakes, the board shows a notice and Socket.IO keeps retrying, then joins on its own once the server is up.
@@ -157,4 +157,4 @@ A free Render instance sleeps after 15 minutes idle. The landing page pings `/he
 - Verified locally in the built-in browser with two tabs (presence, live cursors, an AI edit streaming into both tabs, conflicts, `@ai` replies) and with `npm run verify`. Type-check, lint and build are clean.
 - The Claude teammate type-checks against `@anthropic-ai/sdk`, but it hasn't been run against the live API yet, because the build machine had no credentials.
 - Text editing is last-writer-wins per field, which is fine for short spec fields. Character-level merging of simultaneous edits to the same field would need a CRDT (Yjs) or OT, and the per-field protocol is where one would plug in.
-- There's no authentication: identity is a name per browser tab, by design for the demo. The rooms are single-process. Scaling out would use the Socket.IO Redis adapter plus a shared AI job queue.
+- There's no authentication: identity is a name per browser tab, by design. The rooms are single-process. Scaling out would use the Socket.IO Redis adapter plus a shared AI job queue.

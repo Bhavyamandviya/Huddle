@@ -1,5 +1,7 @@
 import { Suspense } from "react";
+import { notFound } from "next/navigation";
 import { BoardApp } from "@/components/board/board-app";
+import { pool } from "@/lib/db";
 
 export default function BoardPage({ params }: PageProps<"/b/[id]">) {
   return (
@@ -11,5 +13,7 @@ export default function BoardPage({ params }: PageProps<"/b/[id]">) {
 
 async function BoardRoute({ params }: { params: PageProps<"/b/[id]">["params"] }) {
   const { id } = await params;
+  const { rowCount } = await pool.query("SELECT 1 FROM boards WHERE id = $1", [id]);
+  if (!rowCount) notFound();
   return <BoardApp boardId={id} />;
 }

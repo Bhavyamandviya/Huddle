@@ -12,11 +12,11 @@ export type FoundConflict = { cardA: string; cardB: string; summary: string };
 export type OnText = (full: string) => void;
 
 /**
- * The AI collaborator. Two implementations: Claude (streams from the Messages API) and a scripted
- * heuristic teammate for running the demo without keys. The server treats both identically.
+ * The AI collaborator. Two implementations: Claude (streams from the Messages API) and a
+ * rule-based teammate for running without keys. The server treats both identically.
  */
 export interface Teammate {
-  readonly mode: "claude" | "demo";
+  readonly mode: "claude" | "rule-based";
   readonly model: string | null;
   draftCriteria(card: Card, ctx: BoardContext, onText: OnText): Promise<string>;
   findConflicts(ctx: BoardContext): Promise<FoundConflict[]>;

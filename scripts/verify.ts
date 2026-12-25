@@ -45,7 +45,7 @@ async function main() {
      SELECT $1 || '-' || id, $1, col, position, title, body, criteria, updated_by FROM cards WHERE board_id = 'checkout-v2'`,
     [boardId],
   );
-  if (!copied.rowCount) throw new Error("Demo board missing: run npm run db:setup first.");
+  if (!copied.rowCount) throw new Error("Starter board missing: run npm run db:setup first.");
 
   const a = await connect("Verifier A", "#f472b6");
   const b = await connect("Verifier B", "#60a5fa");
